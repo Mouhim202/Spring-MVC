@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="layout1">
+<head>
+    <meta charset="UTF-8">
+    <title>Products</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.5/css/bootstrap.min.css">
+</head>
+<body>
+<div class="p-4" layout:fragment="content1">
+
+    <!-- Barre d'actions -->
+    <div class="d-flex justify-content-between align-items-center mb-3 py-3">
+
+        <form class="d-flex"  style="width: 65%" th:action="@{/user/index}" method="get">
+            <input class="form-control me-2" type="search" name="keyword" placeholder="Search product..." th:value="${keyword}">
+            <button class="btn btn-outline-primary"  style="width: 65%" type="submit">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </form>
+
+
+        <div sec:authorize="hasRole('ADMIN')">
+            <a class="btn btn-success" th:href="@{/admin/newProduct}">
+                <i class="bi bi-plus-circle"></i> New Product
+            </a>
+        </div>
+    </div>
+
+    <!-- Tableau des produits -->
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-hover table-striped align-middle">
+            <thead class="table-primary">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price (€)</th>
+                <th>Quantity</th>
+                <th sec:authorize="hasRole('ADMIN')">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${productList}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.price}"></td>
+                <td th:text="${p.quantity}"></td>
+                <td sec:authorize="hasRole('ADMIN')" class="d-flex gap-2">
+                    <!-- Edit button -->
+                    <a th:href="@{/admin/edit(id=${p.id})}" class="btn btn-warning">
+                        <i class="bi bi-pencil-square"></i> Edit</a>
+
+                    <!-- Delete form -->
+                    <form method="post" th:action="@{/admin/delete(id=${p.id})}" onsubmit="return confirm('Are you sure?');">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</body>
+</html>
